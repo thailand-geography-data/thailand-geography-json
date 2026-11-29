@@ -4,7 +4,7 @@
 
 <h1 align="center">Thailand Geography JSON</h1>
 
-<p align="center">A user friendly collection of well-structured JSON files containing geographical data of Thailand, including provinces, districts, subdistricts, and postal codes.</p>
+<p align="center">A user-friendly collection of well-structured JSON files containing geographical data of Thailand, including provinces, districts, subdistricts, and postal codes.</p>
 
 <p align="center">
   <a href="https://github.com/thailand-geography-data/thailand-geography-json/blob/main/LICENSE">
