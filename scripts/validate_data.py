@@ -20,6 +20,7 @@ DATA_PATHS = (
   Path("src/regions.json"),
 )
 MAX_JSON_BYTES = 16 * 1024 * 1024
+MAX_JSON_DEPTH = 1000
 
 RECORD_SCHEMAS = {
   "src/provinces.json": {
@@ -110,6 +111,34 @@ class NonRegularJsonFileError(OSError):
 
 class OversizedJsonFileError(OSError):
   pass
+
+
+class JsonNestingTooDeepError(ValueError):
+  pass
+
+
+def reject_excessive_json_depth(contents: str) -> None:
+  """Check nesting iteratively; the stdlib decoder no longer raises RecursionError."""
+  depth = 0
+  in_string = False
+  escaped = False
+  for char in contents:
+    if in_string:
+      if escaped:
+        escaped = False
+      elif char == "\\":
+        escaped = True
+      elif char == '"':
+        in_string = False
+      continue
+    if char == '"':
+      in_string = True
+    elif char in "[{":
+      depth += 1
+      if depth > MAX_JSON_DEPTH:
+        raise JsonNestingTooDeepError
+    elif char in "]}":
+      depth -= 1
 
 
 def reject_nonfinite_json_constant(constant: str) -> None:
@@ -538,11 +567,16 @@ def validate_record(
 
 def load_json(root: Path, relative_path: Path, errors: list[str]) -> Any:
   try:
+    contents = read_json_file(root, relative_path)
+    reject_excessive_json_depth(contents)
     return json.loads(
-      read_json_file(root, relative_path),
+      contents,
       object_pairs_hook=reject_duplicate_json_keys,
       parse_constant=reject_nonfinite_json_constant,
     )
+  except JsonNestingTooDeepError:
+    errors.append(f"{relative_path}: invalid JSON: nesting too deep")
+    return None
   except SymbolicLinkJsonFileError:
     errors.append(f"{relative_path}: symbolic links are not allowed")
     return None
