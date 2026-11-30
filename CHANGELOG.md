@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/validate_data.py` now enforces an explicit JSON nesting limit instead of relying on `RecursionError`, which Python 3.14+ no longer raises for deeply nested JSON.
+
 ## [1.3.0] - 2026-10-28
 
 ### Added

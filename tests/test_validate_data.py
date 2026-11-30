@@ -466,6 +466,16 @@ class ValidateRepositoryTests(unittest.TestCase):
 
         self.assertEqual(["src/extra.json: invalid JSON: nesting too deep"], errors)
 
+    def test_ignores_brackets_in_json_strings_when_checking_depth(self) -> None:
+        fixture_root = self.fixture_root()
+        (fixture_root / "src/extra.json").write_text(
+            json.dumps({"text": "[" * 2000 + "]" * 2000}), encoding="utf-8"
+        )
+
+        errors = validate_repository(fixture_root)
+
+        self.assertEqual([], errors)
+
     def test_reports_oversized_json_integer_as_a_diagnostic(self) -> None:
         fixture_root = self.fixture_root()
         (fixture_root / "src/extra.json").write_text(
